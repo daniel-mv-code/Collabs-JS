@@ -1,4 +1,11 @@
-import { Request, Response, NextFunction } from 'express';
+﻿import { Request, Response, NextFunction } from 'express';
+import { DomainError } from '../errors/domain.error';
+
+const domainErrorStatus: Record<DomainError['code'], number> = {
+    VALIDATION_ERROR: 400,
+    NOT_FOUND: 404,
+    CONFLICT: 409
+};
 
 export const globalErrorHandler = (
     err: unknown,
@@ -6,8 +13,18 @@ export const globalErrorHandler = (
     res: Response,
     next: NextFunction
 ): void => {
+
     if (res.headersSent) {
         next(err);
+        return;
+    }
+
+    if (err instanceof DomainError) {
+        res.status(domainErrorStatus[err.code]).json({
+            success: false,
+            code: err.code,
+            error: err.message
+        });
         return;
     }
 
@@ -25,6 +42,7 @@ export const globalErrorHandler = (
     }
 
     console.error(err);
+
     res.status(500).json({
         status: 'error',
         message: 'Error interno del servidor en ControlLabs',
