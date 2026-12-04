@@ -1,5 +1,5 @@
-﻿import { ICreateLoanDTO } from '../dtos/loan.dto';
-
+﻿
+import { ICreateLoanDTO } from '../dtos/loan.dto';
 import {
     Loan,
     LoanFilters,
@@ -9,13 +9,13 @@ import {
 
 export class InMemoryLoanRepository implements LoanRepository {
 
-    private readonly loans = new Map<number, Loan>();
-    private nextId = 1;
+    private readonly loans = new Map<string, Loan>();
+    private nextId = 1n;
 
     public async create(input: ICreateLoanDTO): Promise<Loan> {
         const loan: Loan = {
             ...input,
-            id: this.nextId++,
+            id: (this.nextId++).toString(),
             estado: 'PENDIENTE_APROBACION',
             createdAt: new Date().toISOString(),
             acceptedAt: null
@@ -33,21 +33,23 @@ export class InMemoryLoanRepository implements LoanRepository {
         const normalizedRoomId = filters.roomId?.toLowerCase();
 
         return Array.from(this.loans.values())
-            .filter((loan) =>
-                !normalizedRoomId ||
-                loan.roomId.toLowerCase() === normalizedRoomId
+            .filter(
+                (loan) =>
+                    !normalizedRoomId ||
+                    loan.roomId.toLowerCase() === normalizedRoomId
             )
             .map((loan) => ({ ...loan }));
     }
 
-    public async findById(id: number): Promise<Loan | null> {
+    public async findById(id: string): Promise<Loan | null> {
+
         const loan = this.loans.get(id);
 
         return loan ? { ...loan } : null;
     }
 
     public async updateStatus(
-        id: number,
+        id: string,
         expectedStatus: LoanStatus,
         status: LoanStatus
     ): Promise<Loan | null> {

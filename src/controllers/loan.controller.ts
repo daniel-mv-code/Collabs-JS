@@ -1,4 +1,5 @@
-﻿import { Request, Response } from 'express';
+﻿
+import { Request, Response } from 'express';
 import { loanService } from '../container';
 import { DomainError } from '../errors/domain.error';
 import { ICreateLoanDTO } from '../dtos/loan.dto';
@@ -45,9 +46,7 @@ export class LoanController {
         res: Response
     ): Promise<void> => {
 
-        const loan = await loanService.getLoanDetail(
-            Number(req.params.id)
-        );
+        const loan = await loanService.getLoanDetail(req.params.id);
 
         res.status(200).json({
             success: true,
@@ -60,9 +59,7 @@ export class LoanController {
         res: Response
     ): Promise<void> => {
 
-        const loan = await loanService.acceptLoan(
-            Number(req.params.id)
-        );
+        const loan = await loanService.acceptLoan(req.params.id);
 
         res.status(200).json({
             success: true,

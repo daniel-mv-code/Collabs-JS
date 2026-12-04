@@ -1,6 +1,7 @@
-﻿import { InMemoryLoanRepository } from './repositories/in-memory-loan.repository';
+﻿
+import { PrismaLoanRepository } from './repositories/prisma-loan.repository';
 import { LoanService } from './services/loan.service';
 
-const loanRepository = new InMemoryLoanRepository();
+const loanRepository = new PrismaLoanRepository();
 
 export const loanService = new LoanService(loanRepository);

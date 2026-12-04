@@ -1,6 +1,6 @@
-﻿import { ICreateLoanDTO } from '../dtos/loan.dto';
+﻿
+import { ICreateLoanDTO } from '../dtos/loan.dto';
 import { DomainError } from '../errors/domain.error';
-
 import {
     Loan,
     LoanFilters,
@@ -13,7 +13,9 @@ export class LoanService {
         private readonly loanRepository: LoanRepository
     ) {}
 
-    public async createLoan(input: ICreateLoanDTO): Promise<Loan> {
+    public async createLoan(
+        input: ICreateLoanDTO
+    ): Promise<Loan> {
 
         if (!Number.isInteger(input.numeroPc) || input.numeroPc <= 0) {
             throw new DomainError(
@@ -49,7 +51,7 @@ export class LoanService {
         });
     }
 
-    public async getLoanDetail(id: number): Promise<Loan> {
+    public async getLoanDetail(id: string): Promise<Loan> {
 
         this.validateId(id);
 
@@ -65,21 +67,23 @@ export class LoanService {
         return loan;
     }
 
-    public async acceptLoan(id: number): Promise<Loan> {
+    public async acceptLoan(id: string): Promise<Loan> {
 
         this.validateId(id);
 
-        const updatedLoan = await this.loanRepository.updateStatus(
-            id,
-            'PENDIENTE_APROBACION',
-            'APROBADO_Y_FIRMADO'
-        );
+        const updatedLoan =
+            await this.loanRepository.updateStatus(
+                id,
+                'PENDIENTE_APROBACION',
+                'APROBADO_Y_FIRMADO'
+            );
 
         if (updatedLoan) {
             return updatedLoan;
         }
 
-        const currentLoan = await this.loanRepository.findById(id);
+        const currentLoan =
+            await this.loanRepository.findById(id);
 
         if (!currentLoan) {
             throw new DomainError(
@@ -94,12 +98,15 @@ export class LoanService {
         );
     }
 
-    private validateId(id: number): void {
+    private validateId(id: string): void {
 
-        if (!Number.isInteger(id) || id <= 0) {
+        if (
+            !/^[1-9][0-9]{0,18}$/.test(id) ||
+            BigInt(id) > 9223372036854775807n
+        ) {
             throw new DomainError(
                 'VALIDATION_ERROR',
-                'El identificador del préstamo debe ser un entero positivo.'
+                'El identificador del préstamo debe ser un entero positivo válido.'
             );
         }
     }
