@@ -16,7 +16,7 @@ app.use(express.json());
 
 // Rutas principales de la API
 app.use('/api/v1', apiRoutes);
-// Ruta temporal para probar errores internos
+
 
 // Manejo de rutas inexistentes
 app.use((req, res) => {
