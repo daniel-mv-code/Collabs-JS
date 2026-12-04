@@ -1,11 +1,12 @@
-﻿import { ICreateLoanDTO } from '../dtos/loan.dto';
+﻿
+import { ICreateLoanDTO } from '../dtos/loan.dto';
 
 export type LoanStatus =
     | 'PENDIENTE_APROBACION'
     | 'APROBADO_Y_FIRMADO';
 
 export interface Loan extends ICreateLoanDTO {
-    id: number;
+    id: string;
     estado: LoanStatus;
     createdAt: string;
     acceptedAt: string | null;
@@ -20,10 +21,10 @@ export interface LoanRepository {
 
     findAll(filters?: LoanFilters): Promise<Loan[]>;
 
-    findById(id: number): Promise<Loan | null>;
+    findById(id: string): Promise<Loan | null>;
 
     updateStatus(
-        id: number,
+        id: string,
         expectedStatus: LoanStatus,
         status: LoanStatus
     ): Promise<Loan | null>;

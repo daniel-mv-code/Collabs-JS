@@ -1,4 +1,5 @@
-﻿import { Request, Response, NextFunction } from 'express';
+﻿
+import { Request, Response, NextFunction } from 'express';
 import { ICreateLoanDTO } from '../dtos/loan.dto';
 
 const isUuid = (value: unknown): value is string =>
@@ -6,7 +7,12 @@ const isUuid = (value: unknown): value is string =>
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
 const isCreateLoanDTO = (value: unknown): value is ICreateLoanDTO => {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+
+    if (
+        typeof value !== 'object' ||
+        value === null ||
+        Array.isArray(value)
+    ) {
         return false;
     }
 
@@ -25,7 +31,9 @@ const isCreateLoanDTO = (value: unknown): value is ICreateLoanDTO => {
         isUuid(loan.instructorId) &&
         isUuid(loan.guardaId) &&
         typeof loan.numeroPc === 'number' &&
-        Number.isInteger(loan.numeroPc)
+        Number.isInteger(loan.numeroPc) &&
+        loan.numeroPc >= -2147483648 &&
+        loan.numeroPc <= 2147483647
     );
 };
 
@@ -34,6 +42,7 @@ export const validateLoanPayload = (
     res: Response,
     next: NextFunction
 ): void => {
+
     const body: unknown = req.body;
 
     if (!isCreateLoanDTO(body)) {
